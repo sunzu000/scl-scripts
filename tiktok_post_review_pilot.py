@@ -42,13 +42,13 @@ def safe_path(path, root):
 
 def scan(root, ids):
     found = {}
-    for p in root.glob("????/????/????????_LIVE/song_clips_historical/*.mp4"):
+    for p in root.glob("????/??????/*_LIVE/song_clips_historical/*.mp4"):
         m = PATTERN.fullmatch(p.name)
         if not m or p.stem.lower().endswith("_tiktok"):
             continue
         date, no, sid, title = m.groups()
         sid = int(sid)
-        if (sid not in ids or date + "_LIVE" != p.parent.parent.name
+        if (sid not in ids or not re.fullmatch(re.escape(date) + r"(?:_\d+)?_LIVE", p.parent.parent.name, re.I)
                 or date[:6] != p.parent.parent.parent.name
                 or date[:4] != p.parent.parent.parent.parent.name
                 or not safe_path(p, root)):
